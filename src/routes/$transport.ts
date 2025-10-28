@@ -1,0 +1,36 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { createMcpHandler } from "mcp-handler";
+import { z } from "zod";
+
+const handler = createMcpHandler(
+  (server) => {
+    server.tool(
+      "roll_dice",
+      "Rolls an N-sided die",
+      {
+        sides: z.number().int().min(2),
+      },
+      async ({ sides }) => {
+        const value = 1 + Math.floor(Math.random() * sides);
+        return {
+          content: [{ type: "text", text: `🎲 You rolled a ${value}!` }],
+        };
+      }
+    );
+  },
+  {},
+  {
+    basePath: "/", // this needs to match where the [transport] is located
+    maxDuration: 60,
+    verboseLogs: true,
+  }
+);
+
+export const Route = createFileRoute("/$transport")({
+  server: {
+    handlers: {
+      GET: (ctx) => handler(ctx.request),
+      POST: (ctx) => handler(ctx.request),
+    },
+  },
+});
